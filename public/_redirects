@@ -1,0 +1,16 @@
+# Old static-site guide URLs -> new blog (keeps existing rankings and links)
+/guides /blog/ 301
+/guides/ /blog/ 301
+/guides/index.html /blog/ 301
+/guides/best-ev-charger-oxfordshire.html /blog/best-ev-charger-oxfordshire/ 301
+/guides/solar-battery-storage-oxfordshire.html /blog/solar-battery-storage-oxfordshire/ 301
+/guides/solar-roof-suitability-oxfordshire.html /blog/solar-roof-suitability-oxfordshire/ 301
+
+# Common old WordPress-style paths
+/contact-us /contact/ 301
+/contact-us/ /contact/ 301
+/about-us /#about 301
+/about-us/ /#about 301
+/areas /electricians/ 301
+/areas/ /electricians/ 301
+/guides/* /blog/ 301

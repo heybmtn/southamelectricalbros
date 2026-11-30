@@ -1,0 +1,26 @@
+---
+import { SITE } from '../data/site';
+interface Props {
+  title: string;
+  text: string;
+  primary?: { href: string; label: string };
+  secondary?: { href: string; label: string };
+  smallPrint?: string;
+}
+const {
+  title,
+  text,
+  primary = { href: '#quote-form', label: 'Get My Free Quote' },
+  secondary = { href: SITE.phoneHref, label: `Call ${SITE.phoneDisplay}` },
+  smallPrint,
+} = Astro.props;
+---
+<div class="cta-box">
+  <p class="cta-title">{title}</p>
+  <p>{text}</p>
+  <div class="cta-actions">
+    <a href={primary.href} class="btn btn-primary">{primary.label}</a>
+    <a href={secondary.href} class="btn btn-secondary">{secondary.label}</a>
+  </div>
+  {smallPrint && <p class="small-print">{smallPrint}</p>}
+</div>

@@ -1,0 +1,31 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo.png';
+import Icon from './Icon.astro';
+import { SITE } from '../data/site';
+
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/services/', label: 'Services' },
+  { href: '/electricians/', label: 'Areas' },
+  { href: '/blog/', label: 'Blog' },
+  { href: '/contact/', label: 'Contact' },
+];
+---
+<a class="skip-link" href="#main">Skip to content</a>
+<header id="site-header">
+  <div class="header-inner">
+    <a href="/" class="header-logo" aria-label="Southam Bros Electrical – home">
+      <Image src={logo} alt="Southam Bros Electrical" width={84} height={47} densities={[1, 2, 3]} loading="eager" decoding="async" />
+    </a>
+    <nav class="header-nav" aria-label="Main">
+      {nav.map((n) => (
+        <a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
+      ))}
+    </nav>
+    <a href={SITE.phoneHref} class="header-phone" aria-label={`Call Southam Bros Electrical on ${SITE.phoneDisplay}`}>
+      <Icon name="phone" size={20} stroke={2.5} />
+      <span class="phone-text">{SITE.phoneDisplay}</span>
+    </a>
+  </div>
+</header>

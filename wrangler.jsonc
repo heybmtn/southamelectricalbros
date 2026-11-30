@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "southam-electrical",
+  "compatibility_date": "2026-11-30",
+  // Static site: no Worker script, Cloudflare serves ./dist as static assets.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+  // When you're ready to move the live domain over, uncomment and deploy.
+  // (Remove the domain from any existing Pages project first.)
+  // ,"routes": [
+  //   { "pattern": "southamelectrical.co.uk", "custom_domain": true },
+  //   { "pattern": "www.southamelectrical.co.uk", "custom_domain": true }
+  // ]
+}

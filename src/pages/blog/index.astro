@@ -1,0 +1,66 @@
+---
+import '../../styles/article.css';
+import { getCollection } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleHero from '../../components/ArticleHero.astro';
+import FinalCta from '../../components/FinalCta.astro';
+import { abs } from '../../data/site';
+import { breadcrumbNode } from '../../lib/schema';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Blog' }];
+const schema = [
+  breadcrumbNode(crumbs),
+  {
+    '@type': 'ItemList',
+    itemListElement: posts.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/blog/${p.id}/`), name: p.data.title })),
+  },
+];
+---
+<BaseLayout
+  title="Electrical Guides & Blog | Southam Bros Electrical, Oxfordshire"
+  description="Practical guides from Carterton's NICEIC-approved electricians: EICRs for landlords, fuse boards, rewiring, solar panels, battery storage and EV chargers in Oxfordshire."
+  schema={schema}
+  pageType="CollectionPage"
+  bodyClass="page-article"
+  ctaBar
+>
+  <ArticleHero
+    crumbs={crumbs}
+    eyebrow="Guides · Oxfordshire"
+    h1="Electrical Guides &amp; <em>Advice</em>"
+    lede="Straight answers from your local electricians in Carterton – so you know what's worth doing before you spend a penny."
+    primaryCta={{ href: '/contact/', label: 'Get a Free Quote' }}
+  />
+
+  <div class="guide-list">
+    {posts.map((p, i) => (
+      <a class="guide-card" href={`/blog/${p.id}/`}>
+        <Picture
+          src={p.data.image}
+          alt=""
+          formats={['avif', 'webp']}
+          widths={[360, 540, 720]}
+          sizes="(max-width: 640px) calc(100vw - 2.5rem), 340px"
+          loading={i === 0 ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+        <div class="gc-body">
+          <span class="tag">{p.data.category}</span>
+          <h2>{p.data.title}</h2>
+          <p>{p.data.cardText}</p>
+          <span class="more">Read the guide →</span>
+        </div>
+      </a>
+    ))}
+  </div>
+
+  <FinalCta
+    heading="Talk to a local electrician in <em>Carterton &amp; Oxfordshire</em>"
+    text="Family-run and NICEIC-approved, with over 17 years' experience. Free, no-obligation quotes."
+    href="/contact/"
+  />
+</BaseLayout>

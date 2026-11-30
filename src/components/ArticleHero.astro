@@ -1,0 +1,39 @@
+---
+import type { Crumb } from '../lib/schema';
+import { SITE } from '../data/site';
+
+interface Props {
+  crumbs: Crumb[];
+  eyebrow: string;
+  h1: string;          // may include <em>
+  lede?: string;
+  meta?: string[];
+  primaryCta?: { href: string; label: string };
+  showCtas?: boolean;
+}
+const { crumbs, eyebrow, h1, lede, meta = [], primaryCta = { href: '#quote-form', label: 'Get a Free Quote' }, showCtas = true } = Astro.props;
+---
+<section class="article-hero">
+  <div class="article-hero-inner">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        {crumbs.map((c, i) => (
+          <li>
+            {c.path && i < crumbs.length - 1 ? <a href={c.path}>{c.name}</a> : <span aria-current="page">{c.name}</span>}
+            {i < crumbs.length - 1 && <span class="sep" aria-hidden="true">›</span>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <span class="eyebrow">{eyebrow}</span>
+    <h1 set:html={h1}></h1>
+    {lede && <p class="lede">{lede}</p>}
+    {meta.length > 0 && <div class="meta">{meta.map((m) => <span>{m}</span>)}</div>}
+    {showCtas && (
+      <div class="hero-ctas">
+        <a href={primaryCta.href} class="btn btn-primary">{primaryCta.label}</a>
+        <a href={SITE.phoneHref} class="btn btn-secondary">Call {SITE.phoneDisplay}</a>
+      </div>
+    )}
+  </div>
+</section>

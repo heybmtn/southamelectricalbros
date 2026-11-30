@@ -1,0 +1,142 @@
+---
+import '../../styles/article.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleHero from '../../components/ArticleHero.astro';
+import TrustStrip from '../../components/TrustStrip.astro';
+import FaqList from '../../components/FaqList.astro';
+import CtaBox from '../../components/CtaBox.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import ReviewQuote from '../../components/ReviewQuote.astro';
+import QuoteForm from '../../components/QuoteForm.astro';
+import { AREAS, milesLabel, nearestAreas, type Area } from '../../data/areas';
+import { SERVICES } from '../../data/services';
+import { REVIEWS, SITE } from '../../data/site';
+import { breadcrumbNode, faqNode, areaServiceNode } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return AREAS.map((area, i) => ({ params: { slug: area.slug }, props: { area, index: i } }));
+}
+
+interface Props { area: Area; index: number }
+const { area: a, index } = Astro.props;
+
+const isHome = a.slug === 'carterton';
+const ml = milesLabel(a);
+const where = isHome ? 'right here in Carterton' : `about ${ml} away in Carterton`;
+const nearby = nearestAreas(a, 6);
+
+// Focus services first, then the rest.
+const orderedServices = [
+  ...a.focus.map((slug) => SERVICES.find((s) => s.slug === slug)!),
+  ...SERVICES.filter((s) => !a.focus.includes(s.slug)),
+];
+const review = REVIEWS.find((r) => r.location === a.slug) ?? REVIEWS[index % REVIEWS.length];
+
+const faqs = [
+  ...a.faqs,
+  {
+    q: `Are you NICEIC approved and insured for work in ${a.name}?`,
+    a: `Yes. Southam Bros Electrical is an NICEIC Approved Contractor, Part P registered and fully insured. Every job in ${a.name} is tested and certified, and notifiable work is registered with Building Control for you.`,
+  },
+  {
+    q: `Do you give free quotes in ${a.name}?`,
+    a: `Yes – quotes are free and with no obligation. For smaller jobs we can often price from photos; call ${SITE.phoneDisplay} or use the quote form on this page.`,
+  },
+];
+
+const title = isHome
+  ? 'Electrician in Carterton | Local NICEIC Electricians | Southam Bros'
+  : `Electrician in ${a.name} | Southam Bros Electrical`;
+const description = isHome
+  ? 'Family-run NICEIC-approved electricians based in Carterton (OX18). EICRs, fuse boards, rewires, EV chargers, solar & batteries. Free quotes – 07920 043082.'
+  : `NICEIC-approved electricians covering ${a.name} (${a.postcodes}), ${ml} from Carterton. Rewires, fuse boards, EICRs, EV chargers & solar – 07920 043082.`;
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Areas we cover', path: '/electricians/' },
+  { name: a.name },
+];
+const schema = [areaServiceNode(a), breadcrumbNode(crumbs), faqNode(faqs)];
+---
+<BaseLayout title={title} description={description} schema={schema} bodyClass="page-article" ctaBar>
+  <ArticleHero
+    crumbs={crumbs}
+    eyebrow={`Electrician · ${a.name}, ${a.county}`}
+    h1={`Trusted <em>Electricians</em> in ${a.name.replace('&', '&amp;')}`}
+    lede={`Family-run, NICEIC-approved electricians based ${where}. Domestic and commercial work, EV chargers, solar, batteries and more – for homes and businesses across ${a.name} and the villages nearby.`}
+  />
+  <TrustStrip items={['NICEIC Approved', 'Part P Certified', '17+ Years Experience', isHome ? 'Based in Carterton' : `${ml} from our base`]} />
+
+  <div class="article-wrap">
+    <article class="guide">
+      <div class="quick-answer">
+        <p class="qa-title">Need an electrician in {a.name}?</p>
+        <p>
+          Southam Bros Electrical is based {where}{isHome ? ', on Ashfield Road' : ''}. We cover all of {a.name} ({a.postcodes}){a.villages.length ? ` plus ${a.villages.slice(0, 3).join(', ')} and nearby villages` : ''}.
+          Call <a href={SITE.phoneHref}><strong>{SITE.phoneDisplay}</strong></a> or <a href="#quote-form">request a free quote</a> – we'll get back to you promptly.
+        </p>
+      </div>
+
+      <h2 id="local-electricians">Local electricians in {a.name}</h2>
+      <p set:html={a.intro}></p>
+
+      <h2 id="properties">Electrical work for {a.name} homes</h2>
+      <p set:html={a.homes}></p>
+
+      <h2 id="local-knowledge">Local knowledge that matters</h2>
+      <p set:html={a.local}></p>
+
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">{a.name} at a glance</caption>
+          <tbody>
+            <tr><th scope="row">Distance from our base</th><td>{isHome ? 'We are based in Carterton' : `About ${ml} from Carterton`}</td></tr>
+            <tr><th scope="row">Postcodes covered</th><td>{a.postcodes}</td></tr>
+            <tr><th scope="row">Local authority</th><td>{a.council}</td></tr>
+            <tr><th scope="row">Nearby villages we also cover</th><td>{a.villages.join(', ')}</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="services">Electrical services in {a.name}</h2>
+      <p>Most requested in {a.name} first – every service is available across the area.</p>
+      <ul class="link-grid">
+        {orderedServices.map((s) => (
+          <li>
+            <a href={`/services/${s.slug}/`}>
+              <span class="lg-title">{s.name}</span>
+              <span class="lg-desc">{s.cardDesc}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <CtaBox
+        title={`Get a free quote in ${a.name}`}
+        text="Send us a few photos and a short description of the job. We'll come back to you with honest advice and a fixed price."
+        smallPrint={`NICEIC-approved electricians covering ${a.name} and everywhere within about 15 miles of Carterton.`}
+      />
+
+      <ReviewQuote review={review} />
+
+      <h2 id="nearby">Also covering areas near {a.name}</h2>
+      <ul class="area-tags">
+        {nearby.map((n) => <li><a class="area-tag" href={`/electricians/${n.slug}/`}>Electrician in {n.name}</a></li>)}
+        <li><a class="area-tag" href="/electricians/">All areas we cover</a></li>
+      </ul>
+
+      <FaqList faqs={faqs} />
+    </article>
+
+    <Sidebar
+      title={`Free quote in ${a.name}`}
+      text={`Family-run, NICEIC-approved electricians based ${where}.`}
+      lists={[
+        { title: `Services in ${a.name}`, links: orderedServices.slice(0, 6).map((s) => ({ href: `/services/${s.slug}/`, label: s.name })) },
+        { title: 'Nearby areas', links: nearby.map((n) => ({ href: `/electricians/${n.slug}/`, label: `Electrician in ${n.name}` })) },
+      ]}
+    />
+  </div>
+
+  <QuoteForm heading={`Get Your Free Electrical Quote in ${a.name}`} />
+</BaseLayout>

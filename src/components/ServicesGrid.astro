@@ -1,0 +1,27 @@
+---
+// Homepage service cards – same design and copy as the original, now linking to each service page.
+import Icon from './Icon.astro';
+import { SERVICES, HOMEPAGE_ORDER } from '../data/services';
+
+const cards = HOMEPAGE_ORDER.map((slug) => SERVICES.find((s) => s.slug === slug)!);
+---
+<div class="services-grid">
+  {cards.map((s) => (
+    <div class={`service-card reveal${s.emergency ? ' emergency' : ''}`}>
+      <div class="service-icon"><Icon name={s.icon} /></div>
+      <h3 class="service-title"><a href={`/services/${s.slug}/`}>{s.cardTitle}</a></h3>
+      <p class="service-desc">{s.cardDesc}</p>
+      {s.guideLink && (
+        <div class="service-links">
+          <a href={`/blog/${s.guideLink.slug}/`} class="service-link">{s.guideLink.label} →</a>
+        </div>
+      )}
+      {s.slug === 'domestic-electrician' && (
+        <div class="service-links">
+          <a href="/services/house-rewiring/" class="service-link">House rewiring →</a>
+          <a href="/services/consumer-unit-replacement/" class="service-link">Fuse board upgrades →</a>
+        </div>
+      )}
+    </div>
+  ))}
+</div>

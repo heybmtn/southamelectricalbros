@@ -1,0 +1,11 @@
+---
+import Stars from './Stars.astro';
+import type { Review } from '../data/site';
+interface Props { review: Review }
+const { review } = Astro.props;
+---
+<blockquote class="review-quote">
+  <Stars />
+  <p>"{review.text}"</p>
+  <cite>{review.author}</cite>
+</blockquote>

@@ -1,0 +1,32 @@
+---
+import { SITE } from '../data/site';
+interface LinkItem { href: string; label: string }
+interface Props {
+  title?: string;
+  text?: string;
+  quoteHref?: string;
+  lists?: { title: string; links: LinkItem[] }[];
+}
+const {
+  title = 'Free, no-obligation quote',
+  text = 'Family-run, NICEIC-approved electricians based in Carterton. Fixed prices and tidy work.',
+  quoteHref = '#quote-form',
+  lists = [],
+} = Astro.props;
+---
+<aside class="sidebar" aria-label="Quote and related links">
+  <div class="sidebar-sticky">
+    <div class="side-card dark">
+      <p class="side-title">{title}</p>
+      <p>{text}</p>
+      <a href={quoteHref} class="btn btn-primary">Get a Free Quote</a>
+      <a href={SITE.phoneHref} class="btn btn-secondary">Call {SITE.phoneDisplay}</a>
+    </div>
+    {lists.filter((l) => l.links.length).map((l) => (
+      <nav class="side-card" aria-label={l.title}>
+        <p class="side-title">{l.title}</p>
+        <ul>{l.links.map((k) => <li><a href={k.href}>{k.label}</a></li>)}</ul>
+      </nav>
+    ))}
+  </div>
+</aside>
