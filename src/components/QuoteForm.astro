@@ -1,0 +1,134 @@
+---
+// The original quote form (Formspree xwvjkzyz), unchanged in fields and behaviour.
+import Icon from './Icon.astro';
+import { SITE } from '../data/site';
+
+interface Props { heading?: string; sub?: string; jobPlaceholder?: string; source?: string }
+const {
+  heading = 'Get Your Free Electrical Quote',
+  sub,
+  jobPlaceholder = 'Describe what you need — e.g. fuse board replacement, new sockets in kitchen, EV charger install…',
+  source = Astro.url.pathname,
+} = Astro.props;
+---
+<section id="quote-form" aria-labelledby="form-heading">
+  <div class="section-inner">
+    <span class="eyebrow reveal">Free quote</span>
+    <h2 class="section-heading reveal" id="form-heading">{heading}</h2>
+    <p class="section-sub reveal">
+      {sub ?? 'Fill in your details below and we\'ll get back to you promptly. Prefer to talk?'} Call <a href={SITE.phoneHref}>{SITE.phoneDisplay}</a>.
+    </p>
+
+    <div class="form-wrapper reveal">
+      <form id="contact-form" action={SITE.formspree} method="POST" aria-label="Request a free electrical quote">
+        <input type="hidden" name="_subject" value="New quote request — Southam Bros Electrical" />
+        <input type="hidden" name="page" value={source} />
+        <div class="hp-field" aria-hidden="true">
+          <label for="field-gotcha">Leave this field empty</label>
+          <input type="text" id="field-gotcha" name="_gotcha" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="field-name">Your Name<span class="required" aria-hidden="true">*</span></label>
+            <input type="text" id="field-name" name="name" required autocomplete="name" placeholder="e.g. John Smith" />
+          </div>
+          <div class="form-group">
+            <label for="field-phone">Phone Number<span class="required" aria-hidden="true">*</span></label>
+            <input type="tel" id="field-phone" name="phone" required autocomplete="tel" placeholder="e.g. 07700 900000" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="field-email">Email Address</label>
+            <input type="email" id="field-email" name="email" autocomplete="email" placeholder="e.g. john@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="field-postcode">Postcode<span class="required" aria-hidden="true">*</span></label>
+            <input type="text" id="field-postcode" name="postcode" required autocomplete="postal-code" placeholder="e.g. OX18 3RD" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="field-urgency">How soon do you need us?</label>
+          <select id="field-urgency" name="urgency">
+            <option value="">Please select…</option>
+            <option value="urgent">Urgent — as soon as possible</option>
+            <option value="this-week">This week</option>
+            <option value="flexible">Flexible / just planning ahead</option>
+            <option value="quote-only">Just a quote for now</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="field-job">Tell us about the job</label>
+          <textarea id="field-job" name="job" placeholder={jobPlaceholder}></textarea>
+        </div>
+
+        <div class="form-group">
+          <span class="label" id="photos-label">Photos (optional)</span>
+          <!-- File uploads require a Formspree paid plan -->
+          <label class="file-upload-label" for="field-photos">
+            <Icon name="image" size={20} />
+            <span id="file-label-text">Click to add photos of the job</span>
+            <input type="file" id="field-photos" name="photos" accept="image/*" multiple aria-labelledby="photos-label file-label-text" />
+          </label>
+        </div>
+
+        <button type="submit" class="form-submit-btn">Send My Quote Request →</button>
+
+        <div class="form-error" id="form-error" role="alert">
+          Something went wrong — please try again or call us on <a href={SITE.phoneHref}>{SITE.phoneDisplay}</a>.
+        </div>
+      </form>
+
+      <div class="form-success" id="form-success" role="status" aria-live="polite">
+        <div class="success-icon" aria-hidden="true"><Icon name="tick" size={36} stroke={2.5} /></div>
+        <h3>Quote request sent!</h3>
+        <p>Thanks — we'll be in touch shortly. If you need to speak to us urgently, give us a call:</p>
+        <a href={SITE.phoneHref} class="btn btn-primary">
+          <Icon name="phone" size={18} stroke={2.5} />
+          Call {SITE.phoneDisplay}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var form = document.getElementById('contact-form');
+    if (!form) return;
+    var ok = document.getElementById('form-success');
+    var err = document.getElementById('form-error');
+    var file = document.getElementById('field-photos');
+    var fileText = document.getElementById('file-label-text');
+    if (file && fileText) {
+      file.addEventListener('change', function () {
+        var n = file.files.length;
+        fileText.textContent = n > 0 ? n + ' photo' + (n !== 1 ? 's' : '') + ' selected' : 'Click to add photos of the job';
+      });
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var btn = form.querySelector('.form-submit-btn');
+      var label = btn.textContent;
+      btn.textContent = 'Sending…';
+      btn.disabled = true;
+      err.classList.remove('visible');
+      fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+        .then(function (r) {
+          if (!r.ok) throw new Error('Status ' + r.status);
+          form.style.display = 'none';
+          ok.classList.add('visible');
+          ok.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        })
+        .catch(function () {
+          err.classList.add('visible');
+          btn.textContent = label;
+          btn.disabled = false;
+        });
+    });
+  })();
+</script>

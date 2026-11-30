@@ -1,0 +1,66 @@
+---
+import '../../styles/article.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleHero from '../../components/ArticleHero.astro';
+import QuoteForm from '../../components/QuoteForm.astro';
+import { AREAS_BY_DISTANCE, distanceFromBase, milesLabel } from '../../data/areas';
+import { abs } from '../../data/site';
+import { breadcrumbNode } from '../../lib/schema';
+
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Areas we cover' }];
+const bands = [
+  { title: 'Within 5 miles of Carterton', test: (m: number) => m <= 5 },
+  { title: '5–10 miles', test: (m: number) => m > 5 && m <= 10 },
+  { title: '10–15 miles', test: (m: number) => m > 10 },
+].map((b) => ({ ...b, areas: AREAS_BY_DISTANCE.filter((a) => b.test(distanceFromBase(a))) }));
+
+const schema = [
+  breadcrumbNode(crumbs),
+  {
+    '@type': 'ItemList',
+    name: 'Areas covered by Southam Bros Electrical',
+    itemListElement: AREAS_BY_DISTANCE.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/electricians/${a.slug}/`), name: `Electrician in ${a.name}` })),
+  },
+];
+---
+<BaseLayout
+  title="Areas We Cover | Electricians Within 15 Miles of Carterton | Southam Bros"
+  description="Southam Bros Electrical covers about 15 miles around Carterton: Witney, Burford, Bampton, Faringdon, Lechlade, Eynsham, Charlbury, Woodstock, Chipping Norton, Oxford and more."
+  schema={schema}
+  pageType="CollectionPage"
+  bodyClass="page-article"
+  ctaBar
+>
+  <ArticleHero
+    crumbs={crumbs}
+    eyebrow="Coverage area"
+    h1="Electricians Within <em>15 Miles</em> of Carterton"
+    lede="We're based on Ashfield Road in Carterton and cover roughly 15 miles in every direction – across West Oxfordshire, into the Vale of White Horse and over the border into the Cotswolds."
+  />
+
+  <div class="hub-intro">
+    <p>Each page below has local advice for that town – the kind of homes we work on there, planning quirks, and the jobs we're asked for most. Not sure if you're covered? Call <a href="tel:07920043082">07920 043082</a> and we'll tell you straight away.</p>
+  </div>
+
+  <div class="area-list-wrap">
+    {bands.map((b) => b.areas.length > 0 && (
+      <>
+        <h2>{b.title}</h2>
+        <div class="guide">
+          <ul class="link-grid">
+            {b.areas.map((a) => (
+              <li>
+                <a href={`/electricians/${a.slug}/`}>
+                  <span class="lg-title">Electrician in {a.name}</span>
+                  <span class="lg-desc">{a.slug === 'carterton' ? 'Our home town' : `About ${milesLabel(a)}`} · {a.postcodes} · {a.county}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </>
+    ))}
+  </div>
+
+  <QuoteForm />
+</BaseLayout>

@@ -1,0 +1,18 @@
+---
+import type { Faq } from '../data/services';
+interface Props { faqs: Faq[]; heading?: string; id?: string }
+const { faqs, heading = 'Frequently asked questions', id = 'faq' } = Astro.props;
+---
+{faqs.length > 0 && (
+  <>
+    <h2 id={id}>{heading}</h2>
+    <div class="faq">
+      {faqs.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <div><p set:html={f.a}></p></div>
+        </details>
+      ))}
+    </div>
+  </>
+)}

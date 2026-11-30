@@ -1,0 +1,30 @@
+---
+import '../styles/article.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleHero from '../components/ArticleHero.astro';
+import { SERVICES } from '../data/services';
+---
+<BaseLayout
+  title="Page Not Found | Southam Bros Electrical"
+  description="Sorry, we couldn't find that page."
+  path="/404/"
+  bodyClass="page-article"
+  noindex
+>
+  <ArticleHero
+    crumbs={[{ name: 'Home', path: '/' }, { name: 'Page not found' }]}
+    eyebrow="404"
+    h1="Sorry, that page has <em>tripped out</em>"
+    lede="The page you were looking for has moved or no longer exists. Try one of these instead – or just give us a call."
+    primaryCta={{ href: '/', label: 'Back to the homepage' }}
+  />
+  <div class="article-wrap">
+    <article class="guide">
+      <h2 id="services">Our services</h2>
+      <ul class="link-grid">
+        {SERVICES.map((s) => <li><a href={`/services/${s.slug}/`}><span class="lg-title">{s.name}</span></a></li>)}
+      </ul>
+      <p><a href="/electricians/">Areas we cover</a> · <a href="/blog/">Guides &amp; blog</a> · <a href="/contact/">Contact us</a></p>
+    </article>
+  </div>
+</BaseLayout>

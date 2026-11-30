@@ -1,0 +1,53 @@
+---
+import '../../styles/article.css';
+import '../../styles/home.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleHero from '../../components/ArticleHero.astro';
+import Icon from '../../components/Icon.astro';
+import QuoteForm from '../../components/QuoteForm.astro';
+import { SERVICES } from '../../data/services';
+import { abs } from '../../data/site';
+import { breadcrumbNode } from '../../lib/schema';
+
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Services' }];
+const schema = [
+  breadcrumbNode(crumbs),
+  {
+    '@type': 'ItemList',
+    name: 'Electrical services',
+    itemListElement: SERVICES.map((s, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/services/${s.slug}/`), name: s.name })),
+  },
+];
+---
+<BaseLayout
+  title="Electrical Services in Carterton, Witney & West Oxfordshire | Southam Bros"
+  description="Domestic and commercial electrical services from NICEIC-approved electricians in Carterton: rewires, fuse boards, EICRs, lighting, EV chargers, solar and batteries."
+  schema={schema}
+  pageType="CollectionPage"
+  ctaBar
+>
+  <ArticleHero
+    crumbs={crumbs}
+    eyebrow="What we do"
+    h1="Electrical <em>Services</em> in West Oxfordshire"
+    lede="From a single socket to a full commercial fit-out – domestic, commercial, renewables and everything in between, all from one family-run, NICEIC-approved team."
+  />
+
+  <section id="services" aria-labelledby="services-heading">
+    <div class="section-inner">
+      <h2 class="section-heading" id="services-heading">All our electrical services</h2>
+      <p class="section-sub">Choose a service for details, FAQs and the areas we cover.</p>
+      <div class="services-grid">
+        {SERVICES.map((s) => (
+          <div class={`service-card${s.emergency ? ' emergency' : ''}`}>
+            <div class="service-icon"><Icon name={s.icon} /></div>
+            <h3 class="service-title"><a href={`/services/${s.slug}/`}>{s.name}</a></h3>
+            <p class="service-desc">{s.cardDesc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <QuoteForm />
+</BaseLayout>

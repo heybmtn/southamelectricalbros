@@ -1,0 +1,50 @@
+---
+import '../styles/article.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleHero from '../components/ArticleHero.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../data/site';
+import { breadcrumbNode } from '../lib/schema';
+
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Contact' }];
+---
+<BaseLayout
+  title="Contact Southam Bros Electrical | Free Quotes | Carterton, Oxfordshire"
+  description="Get a free electrical quote from Southam Bros Electrical, 37 Ashfield Road, Carterton OX18 3RD. Call 07920 043082, email southambros@gmail.com or use our quote form."
+  schema={[breadcrumbNode(crumbs)]}
+  pageType="ContactPage"
+  bodyClass="page-article"
+>
+  <ArticleHero
+    crumbs={crumbs}
+    eyebrow="Contact us"
+    h1="Get a <em>Free Quote</em>"
+    lede="Call, text, email or fill in the form – we'll get back to you promptly. For anything urgent, please call."
+  />
+
+  <div class="article-wrap">
+    <article class="guide">
+      <h2 id="details">Contact details</h2>
+      <ul class="checklist">
+        <li><strong>Phone / text:</strong> <a href={SITE.phoneHref}>{SITE.phoneDisplay}</a></li>
+        <li><strong>Email:</strong> <a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+        <li><strong>Address:</strong> {SITE.address.street}, {SITE.address.locality}, {SITE.address.region}, {SITE.address.postcode}</li>
+        <li><strong>Hours:</strong> {SITE.hours.map((h) => h.label).join(', ')}</li>
+        <li><strong>Facebook:</strong> <a href={SITE.facebook} target="_blank" rel="noopener">Southam Bros Electrical</a></li>
+      </ul>
+      <h2 id="speed">Getting a quicker quote</h2>
+      <p>For small jobs we can often price from photos. Text <a href={SITE.smsHref}>{SITE.phoneDisplay}</a> with a picture of the job (and your fuse board if it's relevant), your postcode and a short description.</p>
+      <p>We cover roughly 15 miles around Carterton – see <a href="/electricians/">the areas we cover</a> or browse <a href="/services/">our services</a>.</p>
+    </article>
+    <aside class="sidebar" aria-label="Call us">
+      <div class="side-card dark">
+        <p class="side-title">Urgent job?</p>
+        <p>Power off, a board that won't reset or a burning smell – call us directly.</p>
+        <a href={SITE.phoneHref} class="btn btn-primary"><Icon name="phone" size={18} stroke={2.5} />Call {SITE.phoneDisplay}</a>
+      </div>
+    </aside>
+  </div>
+
+  <QuoteForm />
+</BaseLayout>

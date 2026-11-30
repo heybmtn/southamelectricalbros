@@ -1,0 +1,180 @@
+---
+import '../styles/home.css';
+import { Image, Picture } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import Stars from '../components/Stars.astro';
+import ServicesGrid from '../components/ServicesGrid.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { SITE, REVIEWS } from '../data/site';
+import { AREAS, AREAS_BY_DISTANCE } from '../data/areas';
+import { PHOTOS } from '../lib/photos';
+import niceic from '../assets/accreditations/niceic.png';
+import mcs from '../assets/accreditations/mcs.png';
+import recc from '../assets/accreditations/recc.png';
+
+// Original "We cover" order first, then every other town we have a page for (nearest first).
+const ORIGINAL = ['carterton', 'witney', 'burford', 'chipping-norton', 'charlbury', 'woodstock', 'eynsham', 'faringdon', 'abingdon', 'oxford'];
+const coverAreas = [
+  ...ORIGINAL.map((s) => AREAS.find((a) => a.slug === s)!),
+  ...AREAS_BY_DISTANCE.filter((a) => !ORIGINAL.includes(a.slug)),
+];
+
+const photos = [
+  { src: PHOTOS['photo-1'], alt: 'Full house rewire completed by Southam Bros Electrical, Carterton' },
+  { src: PHOTOS['photo-2'], alt: 'New-build electrical wiring by Southam Bros Electrical, Witney' },
+  { src: PHOTOS['photo-3'], alt: 'Conservatory wiring and underfloor heating installation by Southam Bros Electrical' },
+  { src: PHOTOS['photo-4'], alt: 'Commercial warehouse electrical work by Southam Bros Electrical, Witney' },
+];
+const trust = [
+  { icon: 'tick', label: 'NICEIC Approved', stroke: 3 },
+  { icon: 'clock', label: '17+ Years Experience' },
+  { icon: 'shield', label: 'Fully Insured' },
+  { icon: 'pin', label: 'Based in Carterton, Oxfordshire' },
+  { icon: 'file', label: 'Part P Certified' },
+];
+---
+<BaseLayout
+  title="Electrician in Carterton & Oxfordshire | Southam Bros Electrical"
+  description="Southam Bros Electrical – NICEIC-approved electricians in Carterton, Oxfordshire. 17+ years experience, domestic & commercial. Call 07920 043082 for a free quote."
+>
+  <!-- HERO -->
+  <section id="hero" aria-labelledby="hero-heading">
+    <div class="hero-inner">
+      <h1 id="hero-heading">Trusted <em>Electricians</em> in<br />Carterton &amp; Oxfordshire</h1>
+      <p class="hero-sub">
+        Family-run electrical contractors serving Carterton and the whole of Oxfordshire.
+        Whatever the job — big or small — we'll get it done properly.
+      </p>
+      <div class="hero-ctas">
+        <a href="#quote-form" class="btn btn-primary"><Icon name="bolt" size={18} stroke={2.5} />Get a Free Quote</a>
+        <a href={SITE.phoneHref} class="btn btn-secondary" aria-label={`Call now on ${SITE.phoneDisplay}`}><Icon name="phone" size={18} stroke={2.5} />Call Now</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACCREDITATIONS -->
+  <div id="accred-bar">
+    <div class="accred-bar-inner">
+      <Image src={niceic} alt="NICEIC Approved Contractor" class="accred-logo" height={56} densities={[1, 2]} loading="lazy" />
+      <Image src={mcs} alt="MCS certified installer" class="accred-logo" height={56} densities={[1, 2]} loading="lazy" />
+      <Image src={recc} alt="RECC – Renewable Energy Consumer Code member" class="accred-logo" height={56} densities={[1, 2]} loading="lazy" />
+    </div>
+  </div>
+
+  <!-- TRUST BAR -->
+  <div id="trust-bar">
+    <ul class="trust-bar-inner" aria-label="Why choose us">
+      {trust.map((t, i) => (
+        <>
+          {i > 0 && <li class="trust-divider" aria-hidden="true"></li>}
+          <li class="trust-item"><Icon name={t.icon} size={16} stroke={t.stroke ?? 2.5} />{t.label}</li>
+        </>
+      ))}
+    </ul>
+  </div>
+
+  <!-- SERVICES -->
+  <section id="services" aria-labelledby="services-heading">
+    <div class="section-inner">
+      <span class="eyebrow reveal">What we do</span>
+      <h2 class="section-heading reveal" id="services-heading">Electrical Services in Oxfordshire</h2>
+      <p class="section-sub reveal">
+        From complete rewires to EV charger installations — domestic, commercial, and everything in between.
+        <a href="/services/">See all our services</a>.
+      </p>
+      <ServicesGrid />
+    </div>
+  </section>
+
+  <!-- OUR WORK + STATS -->
+  <section id="proof" aria-labelledby="proof-heading">
+    <div class="section-inner">
+      <span class="eyebrow reveal">Our work</span>
+      <h2 class="section-heading reveal" id="proof-heading">Electrical Work Across Oxfordshire</h2>
+      <p class="section-sub reveal">
+        From new-builds and full rewires to conservatory electrics and kitchen refurbs —
+        here's a taste of the work we're proud of.
+      </p>
+      <div class="photos-grid">
+        {photos.map((p) => (
+          <Picture
+            src={p.src}
+            alt={p.alt}
+            formats={['avif', 'webp']}
+            widths={[320, 480, 640, 800]}
+            sizes="(max-width: 620px) calc(100vw - 2.5rem), (max-width: 1240px) calc(50vw - 2rem), 285px"
+            class="reveal"
+            loading="lazy"
+            decoding="async"
+          />
+        ))}
+      </div>
+      <div class="stats-row">
+        <div class="stat-block reveal"><div class="stat-number">17+</div><div class="stat-label">Years in Business</div></div>
+        <div class="stat-block reveal"><div class="stat-number">100s</div><div class="stat-label">Jobs Completed</div></div>
+        <div class="stat-block reveal"><div class="stat-number">5★</div><div class="stat-label">Customer Rating</div></div>
+        <div class="stat-block reveal"><div class="stat-number">{AREAS.length}</div><div class="stat-label">Areas Covered</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section id="reviews" aria-labelledby="reviews-heading">
+    <div class="section-inner">
+      <span class="eyebrow reveal">What our customers say</span>
+      <h2 class="section-heading reveal" id="reviews-heading">Trusted by Homeowners &amp; Businesses Across Oxfordshire</h2>
+      <div class="reviews-grid">
+        {REVIEWS.map((r) => (
+          <figure class="review-card reveal">
+            <Stars />
+            <blockquote><p class="review-text">"{r.text}"</p></blockquote>
+            <figcaption class="review-author">{r.author}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" aria-labelledby="about-heading">
+    <div class="section-inner">
+      <div class="about-grid">
+        <Picture
+          src={PHOTOS.team}
+          alt="The Southam Bros Electrical team"
+          formats={['avif', 'webp']}
+          widths={[360, 540, 680]}
+          sizes="(max-width: 768px) calc(100vw - 2.5rem), 370px"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="about-content">
+          <span class="eyebrow reveal">About us</span>
+          <h2 class="section-heading reveal" id="about-heading">Family-Run Electricians You Can Rely On</h2>
+          <p class="reveal">
+            Southam Bros Electrical is a family business run by brothers Mark and Tom, based in Carterton, Oxfordshire. We started doing small local jobs and have grown steadily — because we do what we say, turn up when we say, and leave every site clean and tidy.
+          </p>
+          <p class="reveal">
+            Whether it's a single socket or a full commercial fit-out, every job gets the same care and attention. We're proud that the majority of our work comes from repeat customers and personal recommendations.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WE COVER -->
+  <section id="we-cover" aria-labelledby="cover-heading">
+    <div class="section-inner center">
+      <span class="eyebrow reveal">Coverage area</span>
+      <h2 class="section-heading reveal" id="cover-heading">Areas We Cover</h2>
+      <p class="section-sub reveal">Based in Carterton, we cover around 15 miles in every direction — across West Oxfordshire and into the Vale and the Cotswolds. If you're not sure whether we cover your area, just give us a call.</p>
+      <ul class="area-tags reveal" aria-label="Areas covered">
+        {coverAreas.map((a) => <li><a class="area-tag" href={`/electricians/${a.slug}/`}>{a.name}</a></li>)}
+        <li><a class="area-tag" href="/electricians/">All areas</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <QuoteForm />
+</BaseLayout>

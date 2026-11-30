@@ -1,0 +1,13 @@
+---
+import { SITE } from '../data/site';
+interface Props { heading: string; text: string; href?: string; label?: string }
+const { heading, text, href = '#quote-form', label = 'Get a Free Quote' } = Astro.props;
+---
+<section class="final-cta">
+  <h2 set:html={heading}></h2>
+  <p>{text}</p>
+  <div class="hero-ctas">
+    <a href={href} class="btn btn-primary">{label}</a>
+    <a href={SITE.phoneHref} class="btn btn-secondary">Call {SITE.phoneDisplay}</a>
+  </div>
+</section>

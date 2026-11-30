@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# AI-readable summaries: https://southamelectrical.co.uk/llms.txt and /llms-full.txt
+Sitemap: https://southamelectrical.co.uk/sitemap.xml

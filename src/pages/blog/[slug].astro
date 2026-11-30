@@ -1,0 +1,161 @@
+---
+import '../../styles/article.css';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleHero from '../../components/ArticleHero.astro';
+import TrustStrip from '../../components/TrustStrip.astro';
+import FaqList from '../../components/FaqList.astro';
+import CtaBox from '../../components/CtaBox.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import FinalCta from '../../components/FinalCta.astro';
+import { getService } from '../../data/services';
+import { getArea } from '../../data/areas';
+import { abs } from '../../data/site';
+import { breadcrumbNode, faqNode, BUSINESS_ID, stripTags } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, all: posts } }));
+}
+
+interface Props { post: CollectionEntry<'blog'>; all: CollectionEntry<'blog'>[] }
+const { post, all } = Astro.props;
+const d = post.data;
+const { Content, headings } = await render(post);
+
+const path = `/blog/${post.id}/`;
+const words = (post.body ?? '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+const minutes = Math.max(3, Math.round(words / 220));
+const fmt = (dt: Date) => dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const updated = d.updatedDate ?? d.pubDate;
+
+const toc = headings.filter((h) => h.depth === 2);
+const services = d.services.map(getService).filter((s) => s !== undefined);
+const areas = d.areas.map(getArea).filter((a) => a !== undefined);
+const otherPosts = all
+  .filter((p) => p.id !== post.id)
+  .sort((a, b) => {
+    // Prefer posts sharing a related service, then newest.
+    const shared = (p: typeof a) => p.data.services.filter((s) => d.services.includes(s)).length;
+    return shared(b) - shared(a) || b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
+  })
+  .slice(0, 4);
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Blog', path: '/blog/' },
+  { name: d.title },
+];
+
+const schema = [
+  {
+    '@type': 'BlogPosting',
+    '@id': `${abs(path)}#article`,
+    headline: stripTags(d.h1),
+    description: d.description,
+    datePublished: d.pubDate.toISOString().slice(0, 10),
+    dateModified: updated.toISOString().slice(0, 10),
+    author: { '@type': 'Organization', name: 'Southam Bros Electrical', url: abs('/') },
+    publisher: { '@id': BUSINESS_ID },
+    mainEntityOfPage: { '@id': `${abs(path)}#webpage` },
+    articleSection: d.category,
+    about: services.map((s) => ({ '@id': abs(`/services/${s.slug}/#service`) })),
+    spatialCoverage: areas.map((a) => ({ '@type': 'City', name: a.name })),
+    inLanguage: 'en-GB',
+    wordCount: words,
+  },
+  breadcrumbNode(crumbs),
+  ...(d.faqs.length ? [faqNode(d.faqs)] : []),
+];
+---
+<BaseLayout
+  title={d.seoTitle}
+  description={d.description}
+  path={path}
+  ogImage={d.image}
+  ogType="article"
+  schema={schema}
+  bodyClass="page-article"
+  ctaBar
+  publishedTime={d.pubDate.toISOString()}
+  modifiedTime={updated.toISOString()}
+>
+  <ArticleHero
+    crumbs={crumbs}
+    eyebrow={d.eyebrow}
+    h1={d.h1}
+    lede={d.lede}
+    meta={['By Mark & Tom, Southam Bros Electrical', `Updated ${fmt(updated)}`, `${minutes} min read`]}
+    primaryCta={{ href: '/contact/', label: d.primaryCta }}
+  />
+  <TrustStrip items={d.trust} />
+
+  <div class="article-wrap">
+    <article class="guide">
+      <div class="quick-answer">
+        <p class="qa-title">The short answer</p>
+        <p set:html={d.quickAnswer}></p>
+      </div>
+
+      {toc.length > 2 && (
+        <nav class="toc" aria-label="Contents">
+          <p class="toc-title">In this guide</p>
+          <ol>
+            {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+            {d.faqs.length > 0 && <li><a href="#faq">FAQs</a></li>}
+          </ol>
+        </nav>
+      )}
+
+      <Content />
+
+      <FaqList faqs={d.faqs} />
+
+      {services.length > 0 && (
+        <>
+          <h2 id="related-services">Related services</h2>
+          <ul class="link-grid">
+            {services.map((s) => (
+              <li><a href={`/services/${s.slug}/`}><span class="lg-title">{s.name}</span><span class="lg-desc">{s.cardDesc}</span></a></li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {areas.length > 0 && (
+        <>
+          <h2 id="areas">Local electricians near you</h2>
+          <ul class="area-tags">
+            {areas.map((a) => <li><a class="area-tag" href={`/electricians/${a.slug}/`}>Electrician in {a.name}</a></li>)}
+            <li><a class="area-tag" href="/electricians/">All areas</a></li>
+          </ul>
+        </>
+      )}
+
+      <CtaBox
+        title="Get it done properly, first time"
+        text="Book a free survey with Carterton's family-run, NICEIC-approved electricians. Fixed quotes, tidy work and full certification."
+        primary={{ href: '/contact/', label: d.primaryCta }}
+      />
+
+      {d.sources.length > 0 && (
+        <div class="sources">
+          <strong>Sources</strong>
+          <ul>{d.sources.map((s) => <li>{s}</li>)}</ul>
+        </div>
+      )}
+    </article>
+
+    <Sidebar
+      title={d.sidebarTitle}
+      text={d.sidebarText}
+      quoteHref="/contact/"
+      lists={[
+        { title: 'More guides', links: otherPosts.map((p) => ({ href: `/blog/${p.id}/`, label: p.data.title })) },
+        { title: 'Our services', links: services.map((s) => ({ href: `/services/${s.slug}/`, label: s.name })) },
+      ]}
+    />
+  </div>
+
+  <FinalCta heading={d.finalHeading} text={d.finalText} href="/contact/" label={d.primaryCta} />
+</BaseLayout>

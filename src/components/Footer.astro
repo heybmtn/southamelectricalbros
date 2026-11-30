@@ -1,0 +1,74 @@
+---
+import Icon from './Icon.astro';
+import { SITE } from '../data/site';
+import { SERVICES } from '../data/services';
+import { AREAS_BY_DISTANCE } from '../data/areas';
+
+const footerAreas = AREAS_BY_DISTANCE.filter((a) => a.tier < 3).slice(0, 12);
+const year = new Date().getFullYear();
+---
+<footer id="site-footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <p class="footer-brand-name">Southam Bros Electrical</p>
+        <p>Trusted electricians in Carterton &amp; Oxfordshire. Family-run, NICEIC-approved, fully insured. Serving the local area for over 17 years.</p>
+        <p class="footer-hours">{SITE.hours.map((h) => h.label).join(' · ')}</p>
+      </div>
+
+      <nav aria-label="Services">
+        <h2 class="footer-heading">Services</h2>
+        <ul class="footer-links">
+          {SERVICES.map((s) => <li><a href={`/services/${s.slug}/`}>{s.name}</a></li>)}
+        </ul>
+      </nav>
+
+      <nav aria-label="Areas we cover">
+        <h2 class="footer-heading">Areas</h2>
+        <ul class="footer-links">
+          {footerAreas.map((a) => <li><a href={`/electricians/${a.slug}/`}>Electrician in {a.name}</a></li>)}
+          <li><a href="/electricians/">All areas we cover</a></li>
+        </ul>
+      </nav>
+
+      <div class="footer-contact">
+        <h2 class="footer-heading">Get in Touch</h2>
+        <div class="footer-contact-item">
+          <Icon name="phone" size={16} />
+          <a href={SITE.phoneHref}>{SITE.phoneDisplay}</a>
+        </div>
+        <div class="footer-contact-item">
+          <Icon name="mail" size={16} />
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        </div>
+        <div class="footer-contact-item">
+          <Icon name="pin" size={16} />
+          <span>{SITE.address.street}, {SITE.address.locality}, {SITE.address.postcode}</span>
+        </div>
+        <div class="footer-contact-item">
+          <Icon name="facebook" size={16} />
+          <a href={SITE.facebook} target="_blank" rel="noopener">Facebook</a>
+        </div>
+        <ul class="footer-links">
+          <li><a href="/blog/">Guides &amp; blog</a></li>
+          <li><a href="/contact/">Get a free quote</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-legal">
+        <span>Electrician · Carterton &amp; Oxfordshire</span>
+        <span>·</span>
+        <span>Registered in England No: {SITE.companyNumber}</span>
+        <span>·</span>
+        <span>© {year} {SITE.legalName}</span>
+        <span>·</span>
+        <a href="/privacy/">Privacy</a>
+      </div>
+      <div class="footer-credit">
+        Website by <a href="https://oxwebdesign.co.uk/" target="_blank" rel="noopener">Ox Web Design</a>
+      </div>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,123 @@
+---
+import '../../styles/article.css';
+import { getCollection } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleHero from '../../components/ArticleHero.astro';
+import TrustStrip from '../../components/TrustStrip.astro';
+import FaqList from '../../components/FaqList.astro';
+import CtaBox from '../../components/CtaBox.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import ReviewQuote from '../../components/ReviewQuote.astro';
+import QuoteForm from '../../components/QuoteForm.astro';
+import { SERVICES, getService, type Service } from '../../data/services';
+import { AREAS_BY_DISTANCE } from '../../data/areas';
+import { REVIEWS } from '../../data/site';
+import { PHOTOS } from '../../lib/photos';
+import { breadcrumbNode, faqNode, serviceNode } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return SERVICES.map((service, i) => ({ params: { slug: service.slug }, props: { service, index: i } }));
+}
+
+interface Props { service: Service; index: number }
+const { service: s, index } = Astro.props;
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft));
+const relatedPosts = s.posts.map((slug) => posts.find((p) => p.id === slug)).filter((p) => p !== undefined);
+const related = s.related.map(getService).filter((x) => x !== undefined);
+const review = REVIEWS[index % REVIEWS.length];
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Services', path: '/services/' },
+  { name: s.name },
+];
+const schema = [serviceNode(s), breadcrumbNode(crumbs), faqNode(s.faqs)];
+---
+<BaseLayout title={s.seoTitle} description={s.metaDescription} schema={schema} bodyClass="page-article" ctaBar>
+  <ArticleHero crumbs={crumbs} eyebrow={s.eyebrow} h1={s.h1} lede={s.lede} />
+  <TrustStrip items={s.trust} />
+
+  <div class="article-wrap">
+    <article class="guide">
+      <div class="quick-answer">
+        <p class="qa-title">The short answer</p>
+        <p set:html={s.quickAnswer}></p>
+      </div>
+
+      <nav class="toc" aria-label="Contents">
+        <p class="toc-title">On this page</p>
+        <ol>
+          {s.sections.map((sec) => <li><a href={`#${sec.id}`}>{sec.heading}</a></li>)}
+          <li><a href="#areas">Areas we cover</a></li>
+          <li><a href="#faq">FAQs</a></li>
+        </ol>
+      </nav>
+
+      {s.sections.map((sec, i) => (
+        <>
+          <h2 id={sec.id}>{sec.heading}</h2>
+          <Fragment set:html={sec.html} />
+          {i === 0 && (
+            <figure>
+              <Picture
+                src={PHOTOS[s.photo]}
+                alt={s.photoAlt}
+                formats={['avif', 'webp']}
+                widths={[400, 600, 800, 1000]}
+                sizes="(max-width: 820px) calc(100vw - 5rem), 690px"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          )}
+          {i === 1 && (
+            <CtaBox
+              title="Get a fixed, no-obligation quote"
+              text="Tell us about the job or send a few photos. We'll come back to you promptly with honest advice and a clear quote."
+              smallPrint="Covering Carterton, Witney and everywhere within about 15 miles."
+            />
+          )}
+        </>
+      ))}
+
+      <ReviewQuote review={review} />
+
+      <h2 id="areas">{s.name} – areas we cover</h2>
+      <p>We're based in Carterton and cover roughly 15 miles in every direction. Find your local page for area-specific advice:</p>
+      <ul class="area-tags">
+        {AREAS_BY_DISTANCE.map((a) => <li><a class="area-tag" href={`/electricians/${a.slug}/`}>{a.name}</a></li>)}
+      </ul>
+
+      <FaqList faqs={s.faqs} />
+
+      {relatedPosts.length > 0 && (
+        <>
+          <h2 id="guides">Helpful guides</h2>
+          <ul class="link-grid">
+            {relatedPosts.map((p) => (
+              <li><a href={`/blog/${p.id}/`}><span class="lg-title">{p.data.title}</span><span class="lg-desc">{p.data.cardText}</span></a></li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <h2 id="related">Related services</h2>
+      <ul class="link-grid">
+        {related.map((r) => (
+          <li><a href={`/services/${r.slug}/`}><span class="lg-title">{r.name}</span><span class="lg-desc">{r.cardDesc}</span></a></li>
+        ))}
+      </ul>
+    </article>
+
+    <Sidebar
+      lists={[
+        { title: 'Other services', links: SERVICES.filter((x) => x.slug !== s.slug).map((x) => ({ href: `/services/${x.slug}/`, label: x.name })) },
+        { title: 'Popular areas', links: AREAS_BY_DISTANCE.filter((a) => a.tier === 1).map((a) => ({ href: `/electricians/${a.slug}/`, label: `Electrician in ${a.name}` })) },
+      ]}
+    />
+  </div>
+
+  <QuoteForm heading={`Get a Free Quote for ${s.cardTitle}`} />
+</BaseLayout>
