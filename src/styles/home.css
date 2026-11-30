@@ -24,6 +24,7 @@
 .accred-logo { height: 56px; width: auto; object-fit: contain; filter: grayscale(20%); opacity: .85; transition: opacity .2s, filter .2s; }
 .accred-logo:hover { opacity: 1; filter: grayscale(0%); }
 @media (max-width: 480px) { .accred-bar-inner { gap: 1.75rem; } .accred-logo { height: 44px; } }
+@media (min-width: 900px) { #accred-bar { padding: 1.75rem 1.25rem; } .accred-bar-inner { gap: 4.5rem; } .accred-logo { height: 96px; } }
 
 /* Trust bar */
 #trust-bar { background: var(--dark); color: #fff; padding: .9rem 1.25rem; }
