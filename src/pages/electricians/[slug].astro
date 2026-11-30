@@ -36,11 +36,11 @@ const faqs = [
   ...a.faqs,
   {
     q: `Are you NICEIC approved and insured for work in ${a.name}?`,
-    a: `Yes. Southam Bros Electrical is an NICEIC Approved Contractor, Part P registered and fully insured. Every job in ${a.name} is tested and certified, and notifiable work is registered with Building Control for you.`,
+    a: `Yes. We are an NICEIC Approved Contractor, Part P registered and fully insured. We test and certify every job in ${a.name}. Where the law says so, we tell Building Control for you.`,
   },
   {
     q: `Do you give free quotes in ${a.name}?`,
-    a: `Yes – quotes are free and with no obligation. For smaller jobs we can often price from photos; call ${SITE.phoneDisplay} or use the quote form on this page.`,
+    a: `Yes. Quotes are free, with no obligation. For small jobs we can often price from photos. Call ${SITE.phoneDisplay} or use the quote form on this page.`,
   },
 ];
 
@@ -63,7 +63,7 @@ const schema = [areaServiceNode(a), breadcrumbNode(crumbs), faqNode(faqs)];
     crumbs={crumbs}
     eyebrow={`Electrician · ${a.name}, ${a.county}`}
     h1={`Trusted <em>Electricians</em> in ${a.name.replace('&', '&amp;')}`}
-    lede={`Family-run, NICEIC-approved electricians based ${where}. Domestic and commercial work, EV chargers, solar, batteries and more – for homes and businesses across ${a.name} and the villages nearby.`}
+    lede={`Family-run, NICEIC-approved electricians based ${where}. We work on homes and businesses across ${a.name} and the villages nearby.`}
   />
   <TrustStrip items={['NICEIC Approved', 'Part P Certified', '17+ Years Experience', isHome ? 'Based in Carterton' : `${ml} from our base`]} />
 
@@ -72,8 +72,8 @@ const schema = [areaServiceNode(a), breadcrumbNode(crumbs), faqNode(faqs)];
       <div class="quick-answer">
         <p class="qa-title">Need an electrician in {a.name}?</p>
         <p>
-          Southam Bros Electrical is based {where}{isHome ? ', on Ashfield Road' : ''}. We cover all of {a.name} ({a.postcodes}){a.villages.length ? ` plus ${a.villages.slice(0, 3).join(', ')} and nearby villages` : ''}.
-          Call <a href={SITE.phoneHref}><strong>{SITE.phoneDisplay}</strong></a> or <a href="#quote-form">request a free quote</a> – we'll get back to you promptly.
+          Southam Bros Electrical is based {where}{isHome ? ', on Ashfield Road' : ''}. We cover all of {a.name} ({a.postcodes}){a.villages.length ? `, plus ${a.villages.slice(0, 3).join(', ')} and nearby villages` : ''}.
+          Call <a href={SITE.phoneHref}><strong>{SITE.phoneDisplay}</strong></a> or <a href="#quote-form">ask for a free quote</a>. We will get back to you quickly.
         </p>
       </div>
 
@@ -99,7 +99,7 @@ const schema = [areaServiceNode(a), breadcrumbNode(crumbs), faqNode(faqs)];
       </div>
 
       <h2 id="services">Electrical services in {a.name}</h2>
-      <p>Most requested in {a.name} first – every service is available across the area.</p>
+      <p>The jobs we do most in {a.name} are listed first. We offer every service across the area.</p>
       <ul class="link-grid">
         {orderedServices.map((s) => (
           <li>
@@ -113,7 +113,7 @@ const schema = [areaServiceNode(a), breadcrumbNode(crumbs), faqNode(faqs)];
 
       <CtaBox
         title={`Get a free quote in ${a.name}`}
-        text="Send us a few photos and a short description of the job. We'll come back to you with honest advice and a fixed price."
+        text="Send us a few photos and a short note about the job. We will come back to you with honest advice and a fixed price."
         smallPrint={`NICEIC-approved electricians covering ${a.name} and everywhere within about 15 miles of Carterton.`}
       />
 

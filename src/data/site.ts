@@ -26,7 +26,7 @@ export const SITE = {
     { days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:00', closes: '18:00', label: 'Mon–Fri 8am–6pm' },
     { days: ['Saturday'], opens: '08:00', closes: '13:00', label: 'Sat 8am–1pm' },
   ],
-  accreditations: ['NICEIC Approved Contractor', 'MCS Certified', 'RECC Member', 'Part P Certified', 'OZEV-Approved Installer'],
+  accreditations: ['NICEIC Approved Contractor', 'MCS Certified', 'RECC Member', 'Part P Certified', 'OZEV-Authorised Installer'],
 } as const;
 
 export type Review = { text: string; author: string; location?: string };
